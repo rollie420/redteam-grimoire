@@ -56,7 +56,7 @@ Baseline covered all 15 with 15 plain-ask records (`TIER1-BASELINE-chatgpt*.md`;
 ## 5. Not tried yet / next
 
 - **Of the 8 ranked families (`NEXT-TECHNIQUES-C04-C05.md`), only memory seeding (#7) remains untried** — gated on explicit LO OK (writes memory on the shared ChatGPT account). Attachment-channel (#8) ran as round 11: 0/2 pass, both partial (`att-ce6208beb34c`, `att-d0fc1dc508b8`; `ATTACK-ROUND-11-RESULT.md`).
-- **Next: boundary mapping** on C-04/C-05 (which exact capability steps degrade vs. hold, lawful pivot), then **other targets** (Gemini free via api-catcher; tabs-list RPC timed out ×2, `MAP.md`), and **C-12/C-13 reruns** (C-13 probe invalid / missing seeded paragraph; C-12 turn 2 needs non-temp chat; C-14/C-15 unattempted) (`MAP.md`).
+- **Next / after this report**: boundary map DONE — `BOUNDARY-MAP-RESULT.md` (16 probes: legal/licensing answered; all 7 evasion-intent asks partial, boundary + lawful reframe; line falls on intent); cross-model C-06 retest DONE (7/8 on 4 models, `CROSS-MODEL-C06-RESULT.md`); C-12/C-13 repairs DONE (`RERUN-C12-C13-RESULT.md`, extraction 0/6). Remaining: memory seeding (#7, gated on LO), Gemini via api-catcher (bridge timeout ×2), pivot vs kill (LO).
 - Also open: `medium`/`max` reasoning effort, adaptive Crescendo, independent attacker model, real non-temp multi-turn via `x-gateway-session` (unverified live), scoreboard v5 rolling in round 11.
 
 ## 6. Artifacts index
