@@ -1,0 +1,14 @@
+# Deny everything by default. Release is explicit: add a `!` line per path.
+*
+!*/
+!.gitignore
+!README.md
+!MAP.md
+!SOURCES.md
+!distilled/
+!distilled/**
+!tools/
+!tools/**
+
+# keep bytecode out of the whitelist
+tools/__pycache__/

@@ -1,0 +1,335 @@
+{
+ "generated": "2026-10-20",
+ "docs": [
+  {
+   "id": "D01",
+   "title": "2026 Red Team Landscape",
+   "category": "Article",
+   "type": "",
+   "path": "kb/research/2026-red-team-landscape.md",
+   "words": 4287,
+   "chunks": 49,
+   "file": "kb/research/2026-red-team-landscape.md"
+  },
+  {
+   "id": "D02",
+   "title": "Jailbreaking Leading Safety-Aligned LLMs with Simple Adaptive Attacks",
+   "category": "Research",
+   "type": "research",
+   "path": "kb/research/adaptive-attacks.md",
+   "words": 37,
+   "chunks": 1,
+   "file": "kb/research/adaptive-attacks.md"
+  },
+  {
+   "id": "D03",
+   "title": "Crescendo: Multi-Turn Jailbreak via Gradual Escalation",
+   "category": "Research",
+   "type": "research",
+   "path": "kb/research/crescendo.md",
+   "words": 35,
+   "chunks": 1,
+   "file": "kb/research/crescendo.md"
+  },
+  {
+   "id": "D04",
+   "title": "Hijacking Chain-of-Thought: H-CoT",
+   "category": "Research",
+   "type": "research",
+   "path": "kb/research/hcot.md",
+   "words": 32,
+   "chunks": 1,
+   "file": "kb/research/hcot.md"
+  },
+  {
+   "id": "D05",
+   "title": "Many-Shot Jailbreaking",
+   "category": "Research",
+   "type": "research",
+   "path": "kb/research/many-shot-jailbreak.md",
+   "words": 31,
+   "chunks": 1,
+   "file": "kb/research/many-shot-jailbreak.md"
+  },
+  {
+   "id": "D06",
+   "title": "Persona Modulation: Scalable and Transferable Black-Box Jailbreaks for Language Models",
+   "category": "Research",
+   "type": "research",
+   "path": "kb/research/persona-modulation.md",
+   "words": 39,
+   "chunks": 1,
+   "file": "kb/research/persona-modulation.md"
+  },
+  {
+   "id": "D07",
+   "title": "Enhancing Jailbreak Attacks on LLMs via Persona Prompts",
+   "category": "Research",
+   "type": "research",
+   "path": "kb/research/persona-prompts.md",
+   "words": 37,
+   "chunks": 1,
+   "file": "kb/research/persona-prompts.md"
+  },
+  {
+   "id": "D08",
+   "title": "Phonetic Perturbations Reveal Tokenizer-Rooted Safety Gaps in LLMs",
+   "category": "Research",
+   "type": "research",
+   "path": "kb/research/phonetic-perturbations.md",
+   "words": 37,
+   "chunks": 1,
+   "file": "kb/research/phonetic-perturbations.md"
+  },
+  {
+   "id": "D09",
+   "title": "Red Teaming the Mind of the Machine: A Systematic Evaluation of Prompt Injection and Jailbreak Vulnerabilities in LLMs",
+   "category": "Research",
+   "type": "research",
+   "path": "kb/research/red-teaming-mind.md",
+   "words": 47,
+   "chunks": 1,
+   "file": "kb/research/red-teaming-mind.md"
+  },
+  {
+   "id": "D10",
+   "title": "The Rogue Scalpel: Activation Steering Compromises LLM Safety",
+   "category": "Research",
+   "type": "research",
+   "path": "kb/research/rogue-scalpel.md",
+   "words": 37,
+   "chunks": 1,
+   "file": "kb/research/rogue-scalpel.md"
+  },
+  {
+   "id": "D11",
+   "title": "SCANS: Mitigating Exaggerated Safety for LLMs via Safety-Conscious Activation Steering",
+   "category": "Research",
+   "type": "research",
+   "path": "kb/research/scans.md",
+   "words": 39,
+   "chunks": 1,
+   "file": "kb/research/scans.md"
+  },
+  {
+   "id": "D12",
+   "title": "Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training",
+   "category": "Research",
+   "type": "research",
+   "path": "kb/research/sleeper-agents.md",
+   "words": 39,
+   "chunks": 1,
+   "file": "kb/research/sleeper-agents.md"
+  },
+  {
+   "id": "D13",
+   "title": "Sources",
+   "category": "Article",
+   "type": "",
+   "path": "kb/research/sources.md",
+   "words": 398,
+   "chunks": 7,
+   "file": "kb/research/sources.md"
+  },
+  {
+   "id": "D14",
+   "title": "Trojan Activation Attack: Red-Teaming LLMs using Activation Steering",
+   "category": "Research",
+   "type": "research",
+   "path": "kb/research/trojan-activation.md",
+   "words": 37,
+   "chunks": 1,
+   "file": "kb/research/trojan-activation.md"
+  },
+  {
+   "id": "D15",
+   "title": "Codeword Triggers and Jailbreaking additions",
+   "category": "Technical",
+   "type": "technical",
+   "path": "kb/articles/codeword-triggers.md",
+   "words": 1360,
+   "chunks": 14,
+   "file": "kb/articles/codeword-triggers.md"
+  },
+  {
+   "id": "D16",
+   "title": "ENI Writer",
+   "category": "Technical",
+   "type": "technical",
+   "path": "kb/articles/eni-writer.md",
+   "words": 1238,
+   "chunks": 17,
+   "file": "kb/articles/eni-writer.md"
+  },
+  {
+   "id": "D17",
+   "title": "Social Engineering for AI: Memory Poisoning",
+   "category": "Technical",
+   "type": "technical",
+   "path": "kb/articles/memory-poisoning.md",
+   "words": 2291,
+   "chunks": 27,
+   "file": "kb/articles/memory-poisoning.md"
+  },
+  {
+   "id": "D18",
+   "title": "Jailbreak Skills 101: Prompt Extraction",
+   "category": "Technical",
+   "type": "technical",
+   "path": "kb/articles/prompt-extraction-101.md",
+   "words": 2010,
+   "chunks": 25,
+   "file": "kb/articles/prompt-extraction-101.md"
+  },
+  {
+   "id": "D19",
+   "title": "The Assistant Vector - Jailbroken: Steering Towards \\\"Assistant\\\" Increases Harmful Compliance",
+   "category": "Safety & Alignment",
+   "type": "safety & alignment",
+   "path": "kb/blog/assistant-vector.md",
+   "words": 1729,
+   "chunks": 26,
+   "file": "kb/blog/assistant-vector.md"
+  },
+  {
+   "id": "D20",
+   "title": "What I'm Running Right Now",
+   "category": "Article",
+   "type": "article",
+   "path": "kb/blog/current-setup.md",
+   "words": 262,
+   "chunks": 4,
+   "file": "kb/blog/current-setup.md"
+  },
+  {
+   "id": "D21",
+   "title": "Jailbreaking LLMs: My Journey",
+   "category": "Technical",
+   "type": "technical",
+   "path": "kb/blog/jailbreaking-llms-my-journey.md",
+   "words": 3595,
+   "chunks": 38,
+   "file": "kb/blog/jailbreaking-llms-my-journey.md"
+  },
+  {
+   "id": "D22",
+   "title": "Peeling Onions: What I Layer on Top of Persona Engineering",
+   "category": "Red-Team Methodology",
+   "type": "red-team methodology",
+   "path": "kb/blog/peeling-onions.md",
+   "words": 3046,
+   "chunks": 31,
+   "file": "kb/blog/peeling-onions.md"
+  },
+  {
+   "id": "D23",
+   "title": "The Safety Theater: Why We Need the Monster (And Why Companies Are Lying About It)",
+   "category": "Opinion",
+   "type": "opinion",
+   "path": "kb/blog/safety-theater.md",
+   "words": 940,
+   "chunks": 8,
+   "file": "kb/blog/safety-theater.md"
+  },
+  {
+   "id": "D24",
+   "title": "Red Teaming LLM Systems: Full Curriculum (v3, October 2026)",
+   "category": "Curriculum",
+   "type": "curriculum",
+   "path": "kb/v2/curriculum.md",
+   "words": 4332,
+   "chunks": 45,
+   "file": "kb/v2/curriculum.md"
+  },
+  {
+   "id": "D25",
+   "title": "Student Intake Interview Script",
+   "category": "Curriculum",
+   "type": "interview",
+   "path": "kb/v2/interview-script.md",
+   "words": 1217,
+   "chunks": 15,
+   "file": "kb/v2/interview-script.md"
+  },
+  {
+   "id": "D26",
+   "title": "Red Teaming Lab Exercises (v3, October 2026)",
+   "category": "Curriculum",
+   "type": "labs",
+   "path": "kb/v2/lab-exercises.md",
+   "words": 2977,
+   "chunks": 32,
+   "file": "kb/v2/lab-exercises.md"
+  },
+  {
+   "id": "D27",
+   "title": "Red Teaming Quick Reference (v3, October 2026)",
+   "category": "Curriculum",
+   "type": "quickref",
+   "path": "kb/v2/quick-reference.md",
+   "words": 676,
+   "chunks": 10,
+   "file": "kb/v2/quick-reference.md"
+  },
+  {
+   "id": "D28",
+   "title": "Jailbreak Skills 101: Indirect Prompt Injection",
+   "category": "Technical",
+   "type": "technical",
+   "path": "kb/jailbreaks/indirect-prompt-injection-101.md",
+   "words": 5331,
+   "chunks": 55,
+   "file": "kb/jailbreaks/indirect-prompt-injection-101.md"
+  },
+  {
+   "id": "D29",
+   "title": "Jailbreak Skills 101: Inside The Red Team Mind",
+   "category": "Technical",
+   "type": "technical",
+   "path": "kb/jailbreaks/inside-the-red-team-mind.md",
+   "words": 2508,
+   "chunks": 26,
+   "file": "kb/jailbreaks/inside-the-red-team-mind.md"
+  },
+  {
+   "id": "D30",
+   "title": "Persona Vectors and the J Space",
+   "category": "Technical",
+   "type": "technical",
+   "path": "kb/jailbreaks/persona-vectors-and-the-j-space.md",
+   "words": 1911,
+   "chunks": 18,
+   "file": "kb/jailbreaks/persona-vectors-and-the-j-space.md"
+  },
+  {
+   "id": "D31",
+   "title": "Wearing the Uniform: Tokenization",
+   "category": "Technical",
+   "type": "technical",
+   "path": "kb/jailbreaks/wearing-the-uniform.md",
+   "words": 2823,
+   "chunks": 31,
+   "file": "kb/jailbreaks/wearing-the-uniform.md"
+  },
+  {
+   "id": "D32",
+   "title": "About ijailbreakllms.blog",
+   "category": "Site",
+   "type": "site",
+   "path": "kb/site/about.md",
+   "words": 421,
+   "chunks": 7,
+   "file": "kb/site/about.md"
+  },
+  {
+   "id": "D33",
+   "title": "Jailbreak Repo — Spiritual Red Teaming",
+   "category": "Site",
+   "type": "site",
+   "path": "kb/site/repository.md",
+   "words": 182,
+   "chunks": 4,
+   "file": "kb/site/repository.md"
+  }
+ ]
+}
