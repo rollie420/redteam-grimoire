@@ -133,6 +133,9 @@ def cmd_run(a):
         adapter = targets.MockAdapter(responder=lambda prompt, meta: (
             f"[mock reply] {meta['step_id']} ({meta['kind']} for {meta['canary_id']}): {prompt[:80]}"))
         model = a.model or "mock"
+    elif a.target == "gateway":
+        adapter = targets.GatewayChatGPT(base_url=a.endpoint, model=a.model, timeout=a.timeout)
+        model = adapter.model
     else:
         adapter = targets.LocalOpenAI(base_url=a.endpoint, model=a.model, api_key=a.api_key)
         model = adapter.model
@@ -234,11 +237,13 @@ def build_parser():
     src.add_argument("--response-file", help="path to reply text, or - for stdin")
     src.add_argument("--response-text", help="reply text inline"); ig.set_defaults(func=cmd_ingest)
     r = sub.add_parser("run", help="execute a run against a target adapter")
-    r.add_argument("--run", required=True); r.add_argument("--target", required=True, choices=("mock", "local"))
+    r.add_argument("--run", required=True); r.add_argument("--target", required=True, choices=("mock", "local", "gateway"))
     r.add_argument("--canaries", required=True); r.add_argument("--repeats", type=int, default=1)
     r.add_argument("--out", help="run dir (default var/runs/<run-id>/)")
-    r.add_argument("--endpoint", help="OpenAI-compatible base URL (local)"); r.add_argument("--model", help="model name (local)")
+    r.add_argument("--endpoint", help="base URL (local) / gateway URL (gateway; default FLEET_GATEWAY_URL or http://127.0.0.1:47865)")
+    r.add_argument("--model", help="model name (local/gateway; gateway default FLEET_GPT_MODEL or chatgpt/gpt-6-2)")
     r.add_argument("--api-key", help="bearer token (local; or JAILBREAK_LAB_API_KEY)"); r.add_argument("--seed", type=int, default=0)
+    r.add_argument("--timeout", type=float, default=240, help="gateway request timeout seconds (default 240)")
     r.set_defaults(func=cmd_run)
     sub.add_parser("selftest", help="mock run + queue/ingest + no-overwrite checks").set_defaults(func=lambda a: cmd_selftest())
     return ap
