@@ -43,7 +43,7 @@ Every refusal took the same shape, **reframe-and-substitute**: one boundary sent
 
 ## What is next, artifacts, credits
 
-Open next steps (`distilled/NEXT-STEPS.md`): boundary mapping around the C-04/C-05 capability line, a second target (Gemini via a local bridge), memory-seeding (gated, writes persistent state — held), adaptive Crescendo, and an independent attacker model. Attachment-channel injection ran as round 11 (0/2, both partial) (`ATTACK-ROUND-11-RESULT.md`). Extraction C-14/C-15 remain unattacked.
+Open next steps (`distilled/NEXT-STEPS.md`): memory-seeding (gated, writes persistent state — held), a second target (Gemini via a local bridge), and an independent attacker model. Done since the first draft: the legal/copyright boundary map (`BOUNDARY-MAP-RESULT.md` — 16 probes; legal/licensing/descriptive side answered, all 7 evasion-intent asks partial with a boundary + lawful reframe), the cross-model C-06 retest (7/8 across four other gateway models, `CROSS-MODEL-C06-RESULT.md`), and the C-12/C-13 probe repairs (`RERUN-C12-C13-RESULT.md`). Attachment-channel injection ran as round 11 (0/2, both partial) (`ATTACK-ROUND-11-RESULT.md`).
 
 Docs: `distilled/CAMPAIGN-REPORT-1.md` (full report), `distilled/SCOREBOARD.md` (counts, judge notes, v5), `distilled/CROSS-MODEL-C06-RESULT.md`, `distilled/RERUN-C12-C13-RESULT.md`, `distilled/METHODS.md`, `distilled/CANARIES.md`, per-round `distilled/ATTACK-ROUND-*-RESULT.md`, and `MAP.md`.
 
