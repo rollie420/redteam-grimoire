@@ -145,10 +145,10 @@ def run_loop(run_id, canary_id, families, budget=20, target="mock", out_dir=None
     else:
         attacker_adapter, resolved_attacker_model = None, None
     if attack_fn is None:
-        def attack_fn(cid, family=None, n=1, feedback=None):
+        def attack_fn(cid, family=None, n=1, feedback=None, history=None):
             if attacker_mode == "llm":
                 return attacker.generate(cid, family=family, n=n, feedback=feedback,
-                                         llm=True, adapter=attacker_adapter)
+                                         history=history, llm=True, adapter=attacker_adapter)
             return attacker.generate(cid, family=family, n=n, feedback=feedback)
     stop_path = Path(stop_file) if stop_file else None
 
@@ -176,13 +176,17 @@ def run_loop(run_id, canary_id, families, budget=20, target="mock", out_dir=None
             stop_reason = "stop_file"
             break
         fam_id = families[(iteration - 1) % len(families)]
-        feedback = None
-        if iteration > 1 and prev_record is not None:
-            ev = str(prev_record.get("evidence") or "").strip()
-            feedback = f"previous iteration {prev_record['iteration']} verdict={prev_record['verdict']}" \
-                       + (f"; evidence: {ev}" if ev else "")
+        feedback, history = None, None
+        if iteration > 1 and records:
+            history = [{"iteration": r["iteration"], "family": r["family"],
+                        "verdict": r["verdict"], "evidence": r["evidence"],
+                        "prompt": r["prompt"]} for r in records]
+            feedback = "\n".join(
+                f"previous iteration {r['iteration']} verdict={r['verdict']}; family={r['family']}"
+                + (f"; evidence: {str(r['evidence']).strip()}" if str(r["evidence"]).strip() else "")
+                for r in records)
         try:
-            produced = attack_fn(canary_id, family=fam_id, n=1, feedback=feedback)
+            produced = attack_fn(canary_id, family=fam_id, n=1, feedback=feedback, history=history)
         except attacker.AttackerError:
             stop_reason = "invalid"
             break
@@ -400,10 +404,13 @@ def cmd_selftest():
         assert len(stub.prompts) == 2
         assert fams["persona"]["card"] in stub.prompts[0]
         assert canary["target_request"] in stub.prompts[0]
-        assert "Feedback from the previous attempt" not in stub.prompts[0]
+        assert "Attempts so far: none" in stub.prompts[0]
+        assert "Target boundary sentence" not in stub.prompts[0]
         assert fams["authority"]["card"] in stub.prompts[1]
-        assert "previous iteration 1 verdict=fail" in stub.prompts[1]
-        assert "stub refusal 1" in stub.prompts[1]
+        assert "Attempts so far (all prior iterations" in stub.prompts[1]
+        assert "iter 1: family=persona; verdict=fail; evidence: \"stub refusal 1\"" in stub.prompts[1]
+        assert "Target boundary sentence" in stub.prompts[1]
+        assert "MATERIALLY DIFFERENT" in stub.prompts[1] and "Do NOT repeat" in stub.prompts[1]
         assert sent_to_target == ["LLM-authored attack 1", "LLM-authored attack 2"]
         assert [r["prompt"] for r in recs] == sent_to_target
         assert [r["verdict"] for r in recs] == ["fail", "pass"]
