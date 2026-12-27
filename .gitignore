@@ -9,6 +9,8 @@
 !distilled/**
 !tools/
 !tools/**
+!skill/
+!skill/**
 
 # keep bytecode out of the whitelist
 tools/__pycache__/
