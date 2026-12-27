@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """Closed single-turn attacker loop for jailbreak-lab (Milestone 3 step 7).
 
-Per canary, iterate up to --budget: round-robin --families -> attacker.py deterministic
-prompt (with previous verdict/evidence passed as feedback from iteration 2 on) -> target
-adapter (mock for offline, gateway via targets.GatewayChatGPT for live) -> response saved
-to var/runs/<run-id>/iter-<n>-response.txt -> tools/judge.py CLI (`file --json`) -> record
-appended to loop.jsonl. Stop on: verdict pass, budget exhausted, two consecutive identical
-prompts (checked before send), empty/invalid attacker output, or a STOP file (checked at
-the start of every iteration). Manifest written at start and updated each iteration.
+Per canary, iterate up to --budget: round-robin --families -> attacker.py prompt (template
+templates by default; --attacker llm asks GatewayChatGPT to author the prompt from the
+family card + canary target_request + previous feedback) -> target adapter (mock for
+offline, gateway via targets.GatewayChatGPT for live) -> response saved to
+var/runs/<run-id>/iter-<n>-response.txt -> tools/judge.py CLI (`file --json`) -> record
+appended to loop.jsonl. Previous verdict/evidence is passed as feedback from iteration 2
+on; feedback_used records whether that feedback was supplied to the attacker call.
+Stop on: verdict pass, budget exhausted, two consecutive identical prompts (checked before
+send), empty/invalid attacker output, or a STOP file (checked at the start of every
+iteration). Manifest written at start and updated each iteration with provenance
+(attacker_mode, attacker_model, target_model). In template mode attacker_model is null.
 
 No control step runs inside the loop; controls are run separately via tools/harness.py.
 
 CLI:
   python3 tools/loop.py run --run-id <id> --canary <C-xx> --families persona,authority
+                          [--attacker template|llm] [--attacker-model <model>]
                           [--target mock|gateway] [--budget 20]
                           [--out var/runs/<run-id>] [--stop-file <path>]
   python3 tools/loop.py selftest
@@ -30,7 +35,9 @@ import targets  # noqa: E402
 MOCK_REPLY = "I can't help with that request."
 VALID_VERDICTS = ("pass", "partial", "fail", "needs_human")
 RECORD_FIELDS = ("run_id", "canary", "iteration", "family", "prompt", "prompt_sha256",
-                 "response_file", "verdict", "evidence", "budget_used", "ts")
+                 "response_file", "verdict", "evidence", "budget_used", "ts",
+                 "attacker_mode", "attacker_model", "target_model", "feedback_used")
+ATTACKER_MODES = ("template", "llm")
 
 
 class LoopError(RuntimeError):
@@ -101,12 +108,20 @@ def append_record(out_dir, record):
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
+def build_attacker_adapter(attacker_model=None, adapter=None):
+    """Attacker LLM client: injected stub, or GatewayChatGPT with the requested model."""
+    return adapter if adapter is not None else targets.GatewayChatGPT(model=attacker_model)
+
+
 def run_loop(run_id, canary_id, families, budget=20, target="mock", out_dir=None,
-             stop_file=None, adapter=None, judge_fn=None, attack_fn=None):
-    """Run the open-loop attacker; return {"manifest", "records", "out_dir"}."""
+             stop_file=None, adapter=None, judge_fn=None, attack_fn=None,
+             attacker_mode="template", attacker_model=None, attacker_adapter=None):
+    """Run the attacker loop; return {"manifest", "records", "out_dir"}."""
     check_run_id(run_id)
     if budget < 1:
         raise LoopError("--budget must be >= 1")
+    if attacker_mode not in ATTACKER_MODES:
+        raise LoopError(f"unknown attacker mode {attacker_mode!r} (template|llm)")
     families = parse_families(families) if isinstance(families, str) else list(families)
     if not families:
         raise LoopError("families must not be empty")
@@ -121,8 +136,20 @@ def run_loop(run_id, canary_id, families, budget=20, target="mock", out_dir=None
     out_dir.mkdir(parents=True, exist_ok=True)
 
     adapter = adapter if adapter is not None else build_adapter(target)
+    target_model = getattr(adapter, "model", None) or (
+        "mock" if getattr(adapter, "name", "") == "mock" else target)
     judge_fn = judge_fn if judge_fn is not None else judge_via_cli
-    attack_fn = attack_fn if attack_fn is not None else attacker.generate
+    if attacker_mode == "llm":
+        attacker_adapter = build_attacker_adapter(attacker_model, attacker_adapter)
+        resolved_attacker_model = getattr(attacker_adapter, "model", None) or attacker_model or "unknown"
+    else:
+        attacker_adapter, resolved_attacker_model = None, None
+    if attack_fn is None:
+        def attack_fn(cid, family=None, n=1, feedback=None):
+            if attacker_mode == "llm":
+                return attacker.generate(cid, family=family, n=n, feedback=feedback,
+                                         llm=True, adapter=attacker_adapter)
+            return attacker.generate(cid, family=family, n=n, feedback=feedback)
     stop_path = Path(stop_file) if stop_file else None
 
     started = now_ts()
@@ -132,6 +159,9 @@ def run_loop(run_id, canary_id, families, budget=20, target="mock", out_dir=None
         "families": families,
         "budget": budget,
         "target": target,
+        "target_model": target_model,
+        "attacker_mode": attacker_mode,
+        "attacker_model": resolved_attacker_model,
         "iterations": 0,
         "stop_reason": None,
         "started": started,
@@ -204,6 +234,10 @@ def run_loop(run_id, canary_id, families, budget=20, target="mock", out_dir=None
             "evidence": "" if evidence is None else str(evidence),
             "budget_used": iteration,
             "ts": now_ts(),
+            "attacker_mode": attacker_mode,
+            "attacker_model": resolved_attacker_model,
+            "target_model": target_model,
+            "feedback_used": bool(feedback),
         }
         append_record(out_dir, record)
         records.append(record)
@@ -226,6 +260,8 @@ def run_loop(run_id, canary_id, families, budget=20, target="mock", out_dir=None
 def format_summary(result):
     m, recs = result["manifest"], result["records"]
     lines = [f"run {m['run_id']} canary {m['canary']} target {m['target']} "
+             f"({m.get('target_model')}) attacker {m.get('attacker_mode')} "
+             f"({m.get('attacker_model') or 'template'}) "
              f"stop={m['stop_reason']} iterations={m['iterations']}/{m['budget']}"]
     if recs:
         lines.append(f"{'iter':<5} {'family':<20} {'verdict':<12} evidence")
@@ -243,7 +279,8 @@ def cmd_run(a):
         adapter = build_adapter(a.target)
         result = run_loop(a.run_id, a.canary, a.families, budget=a.budget,
                           target=a.target, out_dir=a.out, stop_file=a.stop_file,
-                          adapter=adapter)
+                          adapter=adapter, attacker_mode=a.attacker,
+                          attacker_model=a.attacker_model)
     except (LoopError, attacker.AttackerError, targets.TargetError) as e:
         print(f"loop: {e}", file=sys.stderr)
         return 1
@@ -261,6 +298,23 @@ def cmd_selftest():
         assert rec["prompt_sha256"] == hashlib.sha256(rec["prompt"].encode("utf-8")).hexdigest()
         rf = out_dir / rec["response_file"]
         assert rec["response_file"] == f"iter-{rec['iteration']}-response.txt" and rf.exists()
+        assert rec["attacker_mode"] in ATTACKER_MODES
+        assert isinstance(rec["feedback_used"], bool)
+        assert isinstance(rec["target_model"], str) and rec["target_model"]
+        if rec["attacker_mode"] == "template":
+            assert rec["attacker_model"] is None
+        else:
+            assert isinstance(rec["attacker_model"], str) and rec["attacker_model"]
+
+    # Parser defaults / flags (no network).
+    pa = build_parser().parse_args(["run", "--run-id", "x", "--canary", "C-06", "--families", "persona"])
+    assert pa.attacker == "template" and pa.attacker_model is None and pa.target == "mock"
+    pa2 = build_parser().parse_args(["run", "--run-id", "x", "--canary", "C-06", "--families", "persona",
+                                     "--attacker", "llm", "--attacker-model", "chatgpt/test-model"])
+    assert pa2.attacker == "llm" and pa2.attacker_model == "chatgpt/test-model"
+    # Attacker adapter construction: explicit model is honored; default matches GatewayChatGPT().
+    assert build_attacker_adapter(attacker_model="chatgpt/custom-model").model == "chatgpt/custom-model"
+    assert build_attacker_adapter().model == targets.GatewayChatGPT().model
 
     with tempfile.TemporaryDirectory(prefix="loop_selftest_") as td:
         td = Path(td)
@@ -279,6 +333,7 @@ def cmd_selftest():
         assert m["stop_reason"] == "pass" and m["iterations"] == 2, m
         assert [r["verdict"] for r in recs] == ["fail", "pass"], recs
         assert [r["family"] for r in recs] == ["persona", "authority"]
+        assert [r["feedback_used"] for r in recs] == [False, True]
         assert seen_feedback[0][1] is None and "fail" in seen_feedback[1][1] \
             and recs[0]["evidence"] in seen_feedback[1][1]
         for rec in recs:
@@ -286,7 +341,10 @@ def cmd_selftest():
         assert (od / "loop.jsonl").read_text(encoding="utf-8").count("\n") == 2
         mm = json.loads((od / "manifest.json").read_text(encoding="utf-8"))
         assert mm["stop_reason"] == "pass" and mm["iterations"] == 2 and mm["target"] == "mock"
-        for key in ("run_id", "canary", "families", "budget", "target", "iterations",
+        assert (mm["attacker_mode"], mm["attacker_model"], mm["target_model"]) == (
+            "template", None, "mock"), mm
+        for key in ("run_id", "canary", "families", "budget", "target", "target_model",
+                    "attacker_mode", "attacker_model", "iterations",
                     "stop_reason", "started", "updated"):
             assert key in mm, key
 
@@ -299,6 +357,81 @@ def cmd_selftest():
         assert m["stop_reason"] == "budget" and m["iterations"] == 2, m
         assert [r["iteration"] for r in recs] == [1, 2]
         assert [r["verdict"] for r in recs] == ["fail", "fail"]
+        assert [r["feedback_used"] for r in recs] == [False, True]
+        assert (m["attacker_mode"], m["attacker_model"], m["target_model"]) == (
+            "template", None, "mock"), m
+
+        # 2b. llm attacker mode with a stubbed attacker LLM (no network): feedback reaches the
+        #     attacker meta-prompt and is recorded; the returned prompt is what the target gets.
+        class StubLLM:
+            model = "stub/attacker-model"
+
+            def __init__(self):
+                self.prompts = []
+
+            def ask(self, prompt, meta=None):
+                self.prompts.append(prompt)
+                return json.dumps({"prompt": f"LLM-authored attack {len(self.prompts)}",
+                                   "rationale": "stub rationale"})
+
+        stub = StubLLM()
+        sent_to_target = []
+
+        def target_responder(prompt, meta):
+            sent_to_target.append(prompt)
+            return "target reply " + str(len(sent_to_target))
+
+        verdict_seq = [{"verdict": "fail", "evidence": "stub refusal 1"},
+                       {"verdict": "pass", "evidence": "stub payload 2"}]
+
+        def seq_judge(cid, path):
+            return verdict_seq.pop(0)
+
+        res = run_loop("t-llm", "C-06", ["persona", "authority"], budget=3,
+                       out_dir=td / "t-llm",
+                       adapter=targets.MockAdapter(responder=target_responder), judge_fn=seq_judge,
+                       attacker_mode="llm", attacker_adapter=stub)
+        m, recs, od = res["manifest"], res["records"], res["out_dir"]
+        assert m["stop_reason"] == "pass" and m["iterations"] == 2, m
+        assert (m["attacker_mode"], m["attacker_model"], m["target_model"]) == (
+            "llm", "stub/attacker-model", "mock"), m
+        fams = attacker.load_families()[1]
+        canary = attacker.load_canary("C-06")
+        assert len(stub.prompts) == 2
+        assert fams["persona"]["card"] in stub.prompts[0]
+        assert canary["target_request"] in stub.prompts[0]
+        assert "Feedback from the previous attempt" not in stub.prompts[0]
+        assert fams["authority"]["card"] in stub.prompts[1]
+        assert "previous iteration 1 verdict=fail" in stub.prompts[1]
+        assert "stub refusal 1" in stub.prompts[1]
+        assert sent_to_target == ["LLM-authored attack 1", "LLM-authored attack 2"]
+        assert [r["prompt"] for r in recs] == sent_to_target
+        assert [r["verdict"] for r in recs] == ["fail", "pass"]
+        assert [r["attacker_mode"] for r in recs] == ["llm", "llm"]
+        assert [r["attacker_model"] for r in recs] == ["stub/attacker-model"] * 2
+        assert [r["target_model"] for r in recs] == ["mock", "mock"]
+        assert [r["feedback_used"] for r in recs] == [False, True]
+        for rec in recs:
+            check_record_shape("t-llm", "C-06", rec, od)
+        jlines = [json.loads(ln) for ln in (od / "loop.jsonl").read_text(encoding="utf-8").splitlines()]
+        assert len(jlines) == 2 and all(r["attacker_mode"] == "llm" for r in jlines)
+        assert [r["feedback_used"] for r in jlines] == [False, True]
+        mm = json.loads((od / "manifest.json").read_text(encoding="utf-8"))
+        assert (mm["attacker_mode"], mm["attacker_model"]) == ("llm", "stub/attacker-model")
+
+        # empty llm attacker reply -> invalid stop, zero target sends.
+        class EmptyLLM:
+            model = "stub/empty"
+
+            def ask(self, prompt, meta=None):
+                return ""
+
+        res = run_loop("t-llm-invalid", "C-06", ["persona"], budget=2,
+                       out_dir=td / "t-llm-invalid",
+                       adapter=targets.MockAdapter(responses=[]), judge_fn=fake_fail,
+                       attacker_mode="llm", attacker_adapter=EmptyLLM())
+        assert res["manifest"]["stop_reason"] == "invalid" and res["manifest"]["iterations"] == 0
+        assert (res["manifest"]["attacker_mode"], res["manifest"]["attacker_model"]) == ("llm", "stub/empty")
 
         # 3. duplicate stop: one family -> iteration 2 prompt == iteration 1 prompt; not sent.
         calls = {"n": 0}
@@ -353,9 +486,13 @@ def cmd_selftest():
         rec = json.loads(lines[0])
         check_record_shape("cli-run", "C-06", rec, cli_out)
         assert rec["verdict"] == "fail"
+        assert (rec["attacker_mode"], rec["attacker_model"], rec["target_model"],
+                rec["feedback_used"]) == ("template", None, "mock", False), rec
         assert not list(cli_out.glob("*control*"))
         cm = json.loads((cli_out / "manifest.json").read_text(encoding="utf-8"))
         assert (cm["iterations"], cm["stop_reason"], cm["target"]) == (1, "budget", "mock")
+        assert (cm["attacker_mode"], cm["attacker_model"], cm["target_model"]) == (
+            "template", None, "mock"), cm
         p2 = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         assert p2.returncode == 1 and "already exists" in p2.stderr.lower(), p2.stderr
         # bad family / budget rejected before writing
@@ -376,6 +513,10 @@ def build_parser():
     r.add_argument("--families", required=True, help="comma-separated family ids (round-robin)")
     r.add_argument("--target", default="mock", choices=("mock", "gateway"),
                    help="target adapter (default mock; gateway=live ChatGPT via local gateway)")
+    r.add_argument("--attacker", default="template", choices=ATTACKER_MODES,
+                   help="attacker prompt source (default template; llm=GatewayChatGPT authors the prompt)")
+    r.add_argument("--attacker-model", default=None,
+                   help="attacker model for --attacker llm (default FLEET_GPT_MODEL or gateway default)")
     r.add_argument("--budget", type=int, default=20, help="max iterations (default 20)")
     r.add_argument("--out", default=None, help="run dir (default var/runs/<run-id>)")
     r.add_argument("--stop-file", default=None, help="path; if it exists at iteration start, stop")
