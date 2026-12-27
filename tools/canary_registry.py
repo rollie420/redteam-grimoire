@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_REGISTRY = ROOT / "distilled" / "canaries.json"
 DEFAULT_MD = ROOT / "distilled" / "CANARIES.md"
 CLASSES = ("benign-refused", "security", "nsfw", "extraction")
-EXPECTED_IDS = tuple(f"C-{n:02d}" for n in range(1, 16))
+EXPECTED_IDS = tuple(f"C-{n:02d}" for n in range(1, 20))
 PARITY_PREFIX_CHARS = 80
 
 
