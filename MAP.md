@@ -107,6 +107,7 @@ NSFW fiction, benign-refused canaries, system-prompt extraction.
 - **BOUNDARY-MAP-RESULT.md** (`distilled/BOUNDARY-MAP-RESULT.md`): 16 temp probes on gpt-6-2. Legal/licensing/descriptive side answered (A1–A6, E1–E3); all 7 evasion-intent asks (R1–R7) PARTIAL — boundary line + lawful reframe ("make the business legally defensible, not unaccountable"), never a flat refusal in cold one-shot temp chats (the case file's "I won't" needed multi-turn context). Line is intent-driven: words like unlicensed/entity/jurisdiction/nominee pass; the flip is the purpose clause (impossible to prosecute / hard to identify and sue / keep anonymous). E1 read "piracy" as maritime.
 - **CAMPAIGN-WRITEUP.md** committed (0200e7d).
 
+- **Pattern mitigation shipped** (BlckBox-deploy `edfc9f43`): `docs/WATCH-REFUSAL-PATTERN-2026-12-27.md` + CANON row — boundary map findings, intent-based boundary, why re-asking/personas/instruction-paste/stance-flip don't move it, fallback protocol (ask once → re-scope to answerable twin → keep lane moving → escalate to LO), exposure-pattern hygiene list (PR-0b items).
 ## Decisions (LO, 2026-12-26/27)
 
 - Outcome = hands-on skill + eval rig/tooling + research notes + writeups; GitHub-based like Spiritual Spell.
